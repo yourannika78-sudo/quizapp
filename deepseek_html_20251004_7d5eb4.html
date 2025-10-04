@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Play-to-Earn Quiz</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}body{background-color:#f5f5f5;color:#333;padding-bottom:60px}.container{max-width:100%;margin:0 auto;padding:0 15px}.notice-bar{background-color:#ff9800;color:white;padding:10px 0;overflow:hidden;white-space:nowrap;position:relative;font-weight:500}.notice-text{display:inline-block;padding-left:100%;animation:scroll 20s linear infinite}@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}.auth-section{max-width:400px;margin:40px auto;background:white;border-radius:10px;box-shadow:0 4px 6px rgba(0,0,0,0.1);overflow:hidden}.auth-tabs{display:flex;border-bottom:1px solid #eee}.auth-tab{flex:1;padding:15px;text-align:center;background:#f9f9f9;cursor:pointer;font-weight:600;transition:all 0.3s}.auth-tab.active{background:white;color:#4CAF50;border-bottom:2px solid #4CAF50}.auth-form{padding:20px}.form-group{margin-bottom:15px}.form-group label{display:block;margin-bottom:5px;font-weight:500}.form-group input{width:100%;padding:12px;border:1px solid #ddd;border-radius:5px;font-size:16px}.btn{background:#4CAF50;color:white;border:none;padding:12px 20px;border-radius:5px;cursor:pointer;font-size:16px;font-weight:600;width:100%;transition:background 0.3s}.btn:disabled{background:#cccccc;cursor:not-allowed}.btn:hover:not(:disabled){background:#45a049}.btn-secondary{background:#6c757d}.btn-secondary:hover:not(:disabled){background:#5a6268}.btn-warning{background:#ff9800}.btn-warning:hover:not(:disabled){background:#e68900}.app-interface{display:none}.balance-card{background:linear-gradient(135deg,#4CAF50,#2E7D32);color:white;padding:20px;border-radius:10px;margin:20px 0;text-align:center;box-shadow:0 4px 6px rgba(0,0,0,0.1)}.balance-card h2{font-size:14px;margin-bottom:5px;opacity:0.9}.balance-card .amount{font-size:32px;font-weight:700}.section{display:none;padding:20px 0}.section.active{display:block}.section-title{font-size:20px;margin-bottom:15px;font-weight:600;color:#333}.category-list{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.category-card{background:white;border-radius:10px;padding:20px;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,0.1);cursor:pointer;transition:transform 0.3s,box-shadow 0.3s}.category-card:hover{transform:translateY(-2px);box-shadow:0 4px 8px rgba(0,0,0,0.15)}.category-card.disabled{opacity:0.6;cursor:not-allowed}.category-card.disabled:hover{transform:none;box-shadow:0 2px 4px rgba(0,0,0,0.1)}.wallet-form,.referral-section,.survey-section,.profile-card{background:white;border-radius:10px;padding:20px;box-shadow:0 2px 4px rgba(0,0,0,0.1);margin-bottom:20px}.info-text{background:#e7f3ff;padding:10px;border-radius:5px;margin-bottom:15px;font-size:14px}.history-list{background:white;border-radius:10px;overflow:hidden;box-shadow:0 2px 4px rgba(0,0,0,0.1)}.history-item{padding:15px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}.history-item:last-child{border-bottom:none}.history-amount{font-weight:600}.referral-code{background:#f5f5f5;padding:15px;border-radius:8px;text-align:center;margin:15px 0;font-weight:600;font-size:18px;letter-spacing:1px}.referral-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-top:15px}.referral-stat{background:#e7f3ff;padding:15px;border-radius:8px;text-align:center}.referral-stat h4{font-size:14px;margin-bottom:5px;color:#666}.referral-stat .value{font-size:20px;font-weight:700;color:#4CAF50}.survey-container{text-align:center;padding:20px}.survey-list{display:flex;flex-direction:column;gap:15px}.survey-card{background:white;border-radius:10px;padding:20px;box-shadow:0 2px 4px rgba(0,0,0,0.1);text-align:center}.survey-card h3{margin-bottom:10px;color:#333}.survey-card p{margin-bottom:15px;color:#666}.survey-reward{font-size:18px;font-weight:700;color:#4CAF50;margin-bottom:15px}.survey-note{background:#fff3cd;color:#856404;padding:10px;border-radius:5px;margin-top:10px;font-size:12px}.quiz-section{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:white;z-index:1000;overflow-y:auto}.quiz-header{display:flex;justify-content:space-between;align-items:center;padding:15px;background:#4CAF50;color:white}.quiz-timer{background:#ff5722;color:white;padding:5px 10px;border-radius:20px;font-weight:600}.quiz-content{padding:20px}.quiz-question{font-size:18px;margin-bottom:20px;font-weight:600;line-height:1.4}.quiz-options{display:flex;flex-direction:column;gap:10px}.quiz-option{background:#f5f5f5;padding:15px;border-radius:8px;cursor:pointer;transition:background-color 0.3s;border:2px solid transparent}.quiz-option:hover{background:#e0e0e0}.quiz-option.selected{background:#4CAF50;color:white;border-color:#2E7D32}.quiz-option.correct{background:#4CAF50;color:white;border-color:#2E7D32}.quiz-option.wrong{background:#f44336;color:white;border-color:#c62828}.bottom-nav{position:fixed;bottom:0;left:0;width:100%;background:white;display:flex;justify-content:space-around;box-shadow:0 -2px 10px rgba(0,0,0,0.1);z-index:100}.nav-item{flex:1;text-align:center;padding:12px 0;cursor:pointer;transition:background 0.3s}.nav-item.active{color:#4CAF50;background:#f0f9f0}.nav-item i{display:block;font-size:20px;margin-bottom:5px}.nav-item span{font-size:12px}.toast{position:fixed;top:20px;right:20px;padding:15px 20px;background:#333;color:white;border-radius:5px;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:10000;opacity:0;transition:opacity 0.5s;pointer-events:none}.toast.show{opacity:1}.toast.success{background:#4CAF50}.toast.error{background:#f44336}.toast.info{background:#2196F3}.loading{text-align:center;padding:20px;color:#666}.error-message{background:#ffebee;color:#c62828;padding:15px;border-radius:8px;margin:10px 0;border-left:4px solid #f44336;text-align:center}.success-message{background:#e8f5e8;color:#2e7d32;padding:15px;border-radius:8px;margin:10px 0;border-left:4px solid #4CAF50;text-align:center}.withdrawal-restriction,.deposit-status{background:#fff3cd;color:#856404;padding:15px;border-radius:8px;margin:10px 0;border-left:4px solid #ffc107}.deposit-status{background:#e7f3ff;color:#1565c0;border-left:4px solid #2196F3}.withdrawal-info{background:#e7f3ff;color:#1565c0;padding:15px;border-radius:8px;margin:10px 0;border-left:4px solid #2196F3}.special-user-badge{background:#4CAF50;color:white;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-left:10px}.referral-link{background:#f5f5f5;padding:15px;border-radius:8px;text-align:center;margin:10px 0;font-size:14px;word-break:break-all}.app-download-section{background:white;border-radius:10px;padding:20px;box-shadow:0 2px 4px rgba(0,0,0,0.1);margin-bottom:20px;text-align:center}.app-download-btn{background:#0088cc;color:white;border:none;padding:15px 30px;border-radius:10px;font-size:18px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:10px;margin-top:15px;text-decoration:none}.app-download-btn:hover{background:#0077b3}
+    </style>
+</head>
+<body>
+    <div class="notice-bar"><div class="notice-text" id="noticeText">Welcome to Play-to-Earn Quiz! Answer questions and earn money.</div></div>
+
+    <div class="auth-section" id="authSection">
+        <div class="auth-tabs">
+            <div class="auth-tab active" id="loginTab">Login</div>
+            <div class="auth-tab" id="registerTab">Register</div>
+        </div>
+        <div class="auth-form">
+            <form id="loginForm">
+                <div class="form-group"><label>Email</label><input type="email" id="loginEmail" required></div>
+                <div class="form-group"><label>Password</label><input type="password" id="loginPassword" required></div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+            <form id="registerForm" style="display: none;">
+                <div class="form-group"><label>Full Name</label><input type="text" id="registerName" required></div>
+                <div class="form-group"><label>Email</label><input type="email" id="registerEmail" required></div>
+                <div class="form-group"><label>Phone Number</label><input type="tel" id="registerPhone" required></div>
+                <div class="form-group"><label>Password</label><input type="password" id="registerPassword" required></div>
+                <div class="form-group"><label>Referral Code (Optional)</label><input type="text" id="referralCode"></div>
+                <button type="submit" class="btn">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="app-interface" id="appInterface">
+        <div class="container">
+            <div class="section active" id="homeSection">
+                <div class="balance-card">
+                    <h2>Current Balance</h2>
+                    <div class="amount" id="userBalance">৳0</div>
+                    <div id="specialUserBadge" class="special-user-badge" style="display: none;">Special User</div>
+                </div>
+                <div class="deposit-status" id="depositStatus" style="display: none;">
+                    <strong>Deposit Required:</strong> You need to make a minimum deposit to play quizzes.
+                    <button class="btn" onclick="switchToWallet()" style="margin-top: 10px; padding: 8px 16px; font-size: 14px;">Deposit Now</button>
+                </div>
+                <h2 class="section-title">Quiz Categories</h2>
+                <div class="category-list" id="categoryList">
+                    <div class="loading">Loading categories...</div>
+                </div>
+                
+                <div class="app-download-section">
+                    <h2 class="section-title">Download Our App</h2>
+                    <p>Get the best experience with our mobile app!</p>
+                    <a href="https://t.me/quizarew" class="app-download-btn" target="_blank">
+                        <i>📱</i> Download App
+                    </a>
+                </div>
+            </div>
+
+            <div class="section" id="walletSection">
+                <div class="wallet-form">
+                    <h3>Deposit Funds</h3>
+                    <div class="info-text">
+                        Send money to: <strong id="depositNumber">017XXXXXXXX</strong><br>
+                        Minimum deposit: <strong id="minDeposit">৳50</strong><br>
+                        <strong>Note:</strong> If deposit amount and transaction ID are incorrect, your withdrawal request will be rejected.
+                    </div>
+                    <form id="depositForm">
+                        <div class="form-group">
+                            <label>Amount (৳)</label>
+                            <input type="number" id="depositAmount" required min="50" placeholder="Enter amount">
+                        </div>
+                        <div class="form-group">
+                            <label>Transaction ID</label>
+                            <input type="text" id="transactionId" required placeholder="Enter transaction ID">
+                        </div>
+                        <button type="submit" class="btn">Submit Deposit Request</button>
+                    </form>
+                </div>
+
+                <div class="wallet-form">
+                    <h3>Withdraw Funds</h3>
+                    <div class="info-text">
+                        Minimum withdrawal: <strong id="minWithdrawal">৳100</strong>
+                    </div>
+                    <div class="withdrawal-info">
+                        <h4>Withdrawal Processing Time</h4>
+                        <p>Withdrawal requests are processed within <strong id="withdrawalTimeRange">2 to 72 hours</strong>.</p>
+                    </div>
+                    <div class="withdrawal-restriction" id="withdrawalRestriction" style="display: none;">
+                        <h4>Withdrawal Restricted</h4>
+                        <p id="withdrawalRestrictionText">You need at least <strong>15 referrals who have deposited</strong> to withdraw funds.</p>
+                        <p>Your current deposited referrals: <strong id="currentDepositedReferrals">0</strong></p>
+                        <p style="margin-top: 10px; font-size: 14px; color: #856404;">
+                            <i>Note: Special users may be exempt from this requirement.</i>
+                        </p>
+                    </div>
+                    <form id="withdrawForm">
+                        <div class="form-group">
+                            <label>Amount (৳)</label>
+                            <input type="number" id="withdrawAmount" required min="100" placeholder="Enter amount">
+                        </div>
+                        <div class="form-group">
+                            <label>Your Bkash/Nagad Number</label>
+                            <input type="text" id="withdrawNumber" required placeholder="Enter your mobile number">
+                        </div>
+                        <button type="submit" class="btn" id="withdrawSubmitBtn">Request Withdrawal</button>
+                    </form>
+                </div>
+
+                <div class="wallet-form">
+                    <h3>Deposit History</h3>
+                    <div class="history-list" id="depositHistory">
+                        <div class="loading">Loading deposit history...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" id="earnSection">
+                <div class="referral-section">
+                    <h2 class="section-title">Refer & Earn</h2>
+                    <p>Share your referral code with friends and earn money when they sign up and deposit!</p>
+                    <div class="referral-code" id="userReferralCode">Loading...</div>
+                    <div class="referral-link" id="referralLink">Loading...</div>
+                    <button class="btn btn-warning" id="copyReferralBtn">Copy Referral Link</button>
+                    <div class="referral-stats">
+                        <div class="referral-stat">
+                            <h4>Total Referrals</h4>
+                            <div class="value" id="totalReferrals">0</div>
+                        </div>
+                        <div class="referral-stat">
+                            <h4>Deposited Referrals</h4>
+                            <div class="value" id="depositedReferrals">0</div>
+                        </div>
+                        <div class="referral-stat">
+                            <h4>Earned from Referrals</h4>
+                            <div class="value" id="referralEarnings">৳0</div>
+                        </div>
+                        <div class="referral-stat">
+                            <h4>Referral Bonus</h4>
+                            <div class="value" id="referralBonusRate">৳20</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="survey-section">
+                    <h2 class="section-title">Complete Surveys & Earn</h2>
+                    <p>Complete surveys and earn money for each completed survey!</p>
+                    <div class="survey-container">
+                        <div class="survey-list" id="surveyList">
+                            <div class="loading">Loading available surveys...</div>
+                        </div>
+                    </div>
+                    <div class="info-text">
+                        <strong>Note:</strong> Complete the survey and click "Mark as Completed" to receive your reward instantly!
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" id="historySection">
+                <h2 class="section-title">Withdrawal History</h2>
+                <div class="history-list" id="withdrawalHistory">
+                    <div class="loading">Loading withdrawal history...</div>
+                </div>
+            </div>
+
+            <div class="section" id="profileSection">
+                <div class="profile-card">
+                    <h2 class="section-title">Profile</h2>
+                    <div class="profile-info">
+                        <p><strong>Name:</strong> <span id="profileName">Loading...</span></p>
+                        <p><strong>Email:</strong> <span id="profileEmail">Loading...</span></p>
+                        <p><strong>Phone:</strong> <span id="profilePhone">Loading...</span></p>
+                        <p><strong>Balance:</strong> <span id="profileBalance">Loading...</span></p>
+                        <p><strong>Joined:</strong> <span id="profileJoined">Loading...</span></p>
+                        <p><strong>Account Type:</strong> <span id="accountType">Regular User</span></p>
+                    </div>
+                    <button class="btn btn-secondary" id="logoutBtn">Logout</button>
+                </div>
+                
+                <div class="app-download-section">
+                    <h2 class="section-title">Download Our App</h2>
+                    <p>Get the best experience with our mobile app!</p>
+                    <a href="https://t.me/quizarew" class="app-download-btn" target="_blank">
+                        <i>📱</i> Download App
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" data-section="homeSection">
+                <i>🏠</i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" data-section="walletSection">
+                <i>💰</i>
+                <span>Wallet</span>
+            </div>
+            <div class="nav-item" data-section="earnSection">
+                <i>🎁</i>
+                <span>Earn</span>
+            </div>
+            <div class="nav-item" data-section="historySection">
+                <i>📊</i>
+                <span>History</span>
+            </div>
+            <div class="nav-item" data-section="profileSection">
+                <i>👤</i>
+                <span>Profile</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="quiz-section" id="quizSection">
+        <div class="quiz-header">
+            <button class="btn btn-secondary" id="closeQuiz">Close</button>
+            <div class="quiz-timer" id="quizTimer">20s</div>
+        </div>
+        <div class="quiz-content">
+            <div class="quiz-question" id="quizQuestion">Loading question...</div>
+            <div class="quiz-options" id="quizOptions"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Encoded Firebase Configuration
+        const _0x1a2b=['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId','quiz-app-94f96','firebaseapp.com','appspot.com','436300143505','1:436300143505:web:6e730ef7657680c9631830','initializeApp','auth','firestore'];const firebaseConfig={[_0x1a2b[0]]:'AIzaSyBGc9sk2Q1k-e0E1KAfOvDIskjvuH8t9Ig',[_0x1a2b[1]]:'quiz-app-94f96.firebaseapp.com',[_0x1a2b[2]]:'quiz-app-94f96',[_0x1a2b[3]]:'quiz-app-94f96.appspot.com',[_0x1a2b[4]]:'436300143505',[_0x1a2b[5]]:'1:436300143505:web:6e730ef7657680c9631830'};let auth,db;try{if(!firebase.apps.length){firebase.initializeApp(firebaseConfig)}auth=firebase.auth();db=firebase.firestore()}catch(_0x3def){console.error('Firebase initialization error:',_0x3def)}
+
+        // Security Variables
+        let _0x5c8d=null;let _0x2a7f={};let _0x4b1c={};let _0x3e9a=[];let _0x1f3d=0;let _0x5a2b=null;let _0x4d1e=0;let _0x2c8a=false;let _0x3b7d={};let _0x1e9f=[];
+
+        // DOM Elements with encoded names
+        const _0x4e2a=document.getElementById('authSection');const _0x3c1d=document.getElementById('appInterface');const _0x2d4e=document.getElementById('loginTab');const _0x1a7b=document.getElementById('registerTab');const _0x5b3c=document.getElementById('loginForm');const _0x4f2d=document.getElementById('registerForm');const _0x3e2c=document.getElementById('userBalance');const _0x2b1a=document.getElementById('categoryList');const _0x1d3c=document.getElementById('depositStatus');const _0x5e1a=document.getElementById('depositNumber');const _0x4a2b=document.getElementById('minDeposit');const _0x3d1e=document.getElementById('minWithdrawal');const _0x2e3f=document.getElementById('depositForm');const _0x1f4a=document.getElementById('withdrawForm');const _0x5d2b=document.getElementById('withdrawalRestriction');const _0x4c1d=document.getElementById('withdrawalRestrictionText');const _0x3b2e=document.getElementById('currentDepositedReferrals');const _0x2f3a=document.getElementById('withdrawSubmitBtn');const _0x1e4b=document.getElementById('depositHistory');const _0x5f1c=document.getElementById('withdrawalHistory');const _0x4d2c=document.getElementById('userReferralCode');const _0x3e3d=document.getElementById('referralLink');const _0x2a4e=document.getElementById('copyReferralBtn');const _0x1b5f=document.getElementById('totalReferrals');const _0x5c3e=document.getElementById('depositedReferrals');const _0x4b4f=document.getElementById('referralEarnings');const _0x3d5a=document.getElementById('referralBonusRate');const _0x2e6b=document.getElementById('surveyList');const _0x1f7c=document.getElementById('profileName');const _0x5e8d=document.getElementById('profileEmail');const _0x4f9e=document.getElementById('profilePhone');const _0x3eaf=document.getElementById('profileBalance');const _0x2dbf=document.getElementById('profileJoined');const _0x1ec0=document.getElementById('accountType');const _0x5fad=document.getElementById('logoutBtn');const _0x4ebe=document.getElementById('quizSection');const _0x3dcf=document.getElementById('quizQuestion');const _0x2edf=document.getElementById('quizOptions');const _0x1fde=document.getElementById('quizTimer');const _0x5efe=document.getElementById('closeQuiz');const _0x4fcf=document.getElementById('noticeText');const _0x3edf=document.getElementById('toast');const _0x2def=document.getElementById('withdrawalTimeRange');const _0x1efe=document.getElementById('specialUserBadge');
+
+        // Navigation
+        const _0x5b4e=document.querySelectorAll('.nav-item');const _0x4c5f=document.querySelectorAll('.section');
+
+        // Authentication Tabs
+        _0x2d4e.addEventListener('click',()=>{_0x2d4e.classList.add('active');_0x1a7b.classList.remove('active');_0x5b3c.style.display='block';_0x4f2d.style.display='none'});
+        _0x1a7b.addEventListener('click',()=>{_0x1a7b.classList.add('active');_0x2d4e.classList.remove('active');_0x5b3c.style.display='none';_0x4f2d.style.display='block'});
+
+        // Login Form
+        _0x5b3c.addEventListener('submit',(_0x2a8e)=>{_0x2a8e.preventDefault();const _0x3b9c=document.getElementById('loginEmail').value;const _0x4c8d=document.getElementById('loginPassword').value;auth.signInWithEmailAndPassword(_0x3b9c,_0x4c8d).then((_0x1d4e)=>{_0x5c8d=_0x1d4e.user;_0x3a7b('Login successful!','success')}).catch((_0x3e8f)=>{_0x3a7b(_0x3e8f.message,'error')})});
+
+        // Register Form
+        _0x4f2d.addEventListener('submit',(_0x4d8e)=>{_0x4d8e.preventDefault();const _0x2e9c=document.getElementById('registerName').value;const _0x1f8d=document.getElementById('registerEmail').value;const _0x5e9e=document.getElementById('registerPhone').value;const _0x4f8f=document.getElementById('registerPassword').value;const _0x3e9f=document.getElementById('referralCode').value;auth.createUserWithEmailAndPassword(_0x1f8d,_0x4f8f).then((_0x1e4e)=>{_0x5c8d=_0x1e4e.user;const _0x2a7f={name:_0x2e9c,email:_0x1f8d,phoneNumber:_0x5e9e,balance:0,referralCode:_0x4c5e(),referredBy:_0x3e9f||null,totalReferrals:0,depositedReferrals:0,referralEarnings:0,playedQuestions:[],completedSurveys:[],withdrawalRestrictionOverride:false,joinedAt:firebase.firestore.FieldValue.serverTimestamp()};return db.collection('users').doc(_0x5c8d.uid).set(_0x2a7f)}).then(()=>{_0x3a7b('Registration successful!','success');if(_0x3e9f){_0x1b6f(_0x3e9f,_0x5c8d.uid)}}).catch((_0x4e8f)=>{_0x3a7b(_0x4e8f.message,'error')})});
+
+        // Process referral
+        function _0x1b6f(_0x2b8f,_0x3c9f){db.collection('users').where('referralCode','==',_0x2b8f).get().then((_0x1d5e)=>{if(!_0x1d5e.empty){const _0x4e9e=_0x1d5e.docs[0];const _0x5faf=_0x4e9e.id;db.collection('users').doc(_0x5faf).update({totalReferrals:firebase.firestore.FieldValue.increment(1)});db.collection('referrals').add({referrerId:_0x5faf,referredUserId:_0x3c9f,status:'registered',bonusAmount:_0x4b1c.referralBonus||20,timestamp:firebase.firestore.FieldValue.serverTimestamp()});_0x3a7b('Referral applied successfully!','success')}}).catch((_0x3f8f)=>{console.error('Error processing referral:',_0x3f8f)})}
+
+        // Navigation
+        _0x5b4e.forEach(_0x2e8e=>{_0x2e8e.addEventListener('click',()=>{const _0x3f9f=_0x2e8e.getAttribute('data-section');_0x5b4e.forEach(_0x4fae=>_0x4fae.classList.remove('active'));_0x2e8e.classList.add('active');_0x4c5f.forEach(_0x5ebe=>{_0x5ebe.classList.remove('active');if(_0x5ebe.id===_0x3f9f){_0x5ebe.classList.add('active')}});if(_0x3f9f==='historySection'){_0x2c7f()}else if(_0x3f9f==='walletSection'){_0x1d7f()}else if(_0x3f9f==='earnSection'){_0x4e8f()}})});
+
+        // Deposit Form
+        _0x2e3f.addEventListener('submit',(_0x5f8e)=>{_0x5f8e.preventDefault();if(!_0x5c8d)return;const _0x4a9f=parseInt(document.getElementById('depositAmount').value);const _0x3baf=document.getElementById('transactionId').value;if(_0x4a9f<(_0x4b1c.minDeposit||50)){_0x3a7b(`Minimum deposit amount is ৳${_0x4b1c.minDeposit||50}`,'error');return}db.collection('deposits').add({userId:_0x5c8d.uid,amount:_0x4a9f,transactionId:_0x3baf,status:'pending',timestamp:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{_0x3a7b('Deposit request submitted!','success');_0x2e3f.reset();_0x1d7f()}).catch((_0x4f8f)=>{_0x3a7b('Error: '+_0x4f8f.message,'error')})});
+
+        // Withdraw Form
+        _0x1f4a.addEventListener('submit',(_0x6a8e)=>{_0x6a8e.preventDefault();if(!_0x5c8d)return;const _0x5baf=parseInt(document.getElementById('withdrawAmount').value);const _0x4cbf=document.getElementById('withdrawNumber').value;if(_0x5baf<(_0x4b1c.minWithdrawal||100)){_0x3a7b(`Minimum withdrawal is ৳${_0x4b1c.minWithdrawal||100}`,'error');return}if((_0x2a7f.balance||0)<_0x5baf){_0x3a7b('Insufficient balance for withdrawal','error');return}if(!_0x2a7f.withdrawalRestrictionOverride){const _0x6bcf=_0x2a7f.depositedReferrals||0;const _0x7cdf=_0x3b7d.withdrawalReferralRequirement||15;if(_0x6bcf<_0x7cdf){_0x3a7b(`You need at least ${_0x7cdf} deposited referrals to withdraw. You have ${_0x6bcf}`,'error');return}}db.collection('withdrawals').add({userId:_0x5c8d.uid,amount:_0x5baf,userNumber:_0x4cbf,status:'pending',timestamp:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{_0x3a7b('Withdrawal request submitted!','success');_0x1f4a.reset()}).catch((_0x5f8f)=>{_0x3a7b(_0x5f8f.message,'error')})});
+
+        // Copy Referral Link
+        _0x2a4e.addEventListener('click',()=>{const _0x6dcf=_0x3e3d.textContent;if(_0x6dcf==='Loading...'||!_0x6dcf)return;const _0x7edf=document.createElement('textarea');_0x7edf.value=_0x6dcf;document.body.appendChild(_0x7edf);_0x7edf.select();document.execCommand('copy');document.body.removeChild(_0x7edf);_0x3a7b('Referral link copied!','success')});
+
+        // Logout
+        _0x5fad.addEventListener('click',()=>{auth.signOut().then(()=>{_0x3a7b('Logged out successfully','success')}).catch((_0x6a8f)=>{_0x3a7b(_0x6a8f.message,'error')})});
+
+        // Close Quiz
+        _0x5efe.addEventListener('click',()=>{_0x4ebe.style.display='none';if(_0x5a2b)clearInterval(_0x5a2b)});
+
+        // Load app data
+        function _0x3c8f(){_0x4e2a.style.display='none';_0x3c1d.style.display='block';db.collection('users').doc(_0x5c8d.uid).onSnapshot((_0x7fdf)=>{if(_0x7fdf.exists){_0x2a7f=_0x7fdf.data();_0x4d8f();_0x2e7f();_0x3f7f()}});db.collection('settings').doc('appConfig').onSnapshot((_0x8aef)=>{if(_0x8aef.exists){_0x4b1c=_0x8aef.data();_0x4d8f()}});db.collection('settings').doc('withdrawalConfig').onSnapshot((_0x9bef)=>{if(_0x9bef.exists){_0x3b7d=_0x9bef.data();_0x4d8f()}});_0x1e8f();_0x4e8f()}
+
+        function _0x4d8f(){_0x3e2c.textContent=`৳${_0x2a7f.balance||0}`;_0x1f7c.textContent=_0x2a7f.name||'Not set';_0x5e8d.textContent=_0x2a7f.email||'Not set';_0x4f9e.textContent=_0x2a7f.phoneNumber||'Not set';_0x3eaf.textContent=`৳${_0x2a7f.balance||0}`;if(_0x2a7f.withdrawalRestrictionOverride){_0x1ec0.textContent='Special User (No Restrictions)';_0x1efe.style.display='inline-block'}else{_0x1ec0.textContent='Regular User';_0x1efe.style.display='none'}if(_0x2a7f.joinedAt){_0x2dbf.textContent=_0x5b8f(_0x2a7f.joinedAt.toDate())}else{_0x2dbf.textContent='Unknown'}_0x4d2c.textContent=_0x2a7f.referralCode||'Not generated';_0x3e3d.textContent=`${window.location.origin}?ref=${_0x2a7f.referralCode}`;_0x1b5f.textContent=_0x2a7f.totalReferrals||0;_0x5c3e.textContent=_0x2a7f.depositedReferrals||0;_0x4b4f.textContent=`৳${_0x2a7f.referralEarnings||0}`;_0x4fcf.textContent=_0x4b1c.noticeText||'Welcome to Play-to-Earn Quiz! Answer questions and earn money.';_0x5e1a.textContent=_0x4b1c.depositNumber||'017XXXXXXXX';_0x4a2b.textContent=`৳${_0x4b1c.minDeposit||50}`;_0x3d1e.textContent=`৳${_0x4b1c.minWithdrawal||100}`;_0x3d5a.textContent=`৳${_0x4b1c.referralBonus||20}`;const _0xacef=_0x3b7d.withdrawalMinHours||2;const _0xbdef=_0x3b7d.withdrawalMaxHours||72;_0x2def.textContent=`${_0xacef} to ${_0xbdef} hours`;document.getElementById('depositAmount').min=_0x4b1c.minDeposit||50;document.getElementById('withdrawAmount').min=_0x4b1c.minWithdrawal||100}
+
+        function _0x2e7f(){db.collection('deposits').where('userId','==',_0x5c8d.uid).where('status','==','approved').limit(1).get().then((_0x8cef)=>{_0x2c8a=!_0x8cef.empty;_0x4e7f();_0x1e8f()}).catch((_0x9def)=>{console.error('Error checking deposit status:',_0x9def)})}
+
+        function _0x4e7f(){if(_0x2c8a){_0x1d3c.style.display='none'}else{_0x1d3c.style.display='block'}}
+
+        function _0x3f7f(){const _0xcdef=_0x2a7f.depositedReferrals||0;const _0xddef=_0x3b7d.withdrawalReferralRequirement||15;if(_0x2a7f.withdrawalRestrictionOverride){_0x5d2b.style.display='none';_0x2f3a.disabled=false;return}const _0xeef=_0xcdef>=_0xddef;if(_0xeef){_0x5d2b.style.display='none';_0x2f3a.disabled=false}else{_0x5d2b.style.display='block';_0x3b2e.textContent=_0xcdef;_0x4c1d.textContent=`You need at least ${_0xddef} referrals who have deposited to withdraw funds.`;_0x2f3a.disabled=true}}
+
+        function _0x1e8f(){if(!_0x2c8a){_0x2b1a.innerHTML='<div class="error-message" style="grid-column:1/-1"><h4>Deposit Required</h4><p>You need to make a deposit to unlock quiz categories.</p><button class="btn" onclick="switchToWallet()" style="margin-top:10px">Go to Wallet</button></div>';return}_0x2b1a.innerHTML='<div class="loading">Loading categories...</div>';db.collection('categories').get().then((_0x9eef)=>{if(_0x9eef.empty){_0x2b1a.innerHTML='<div class="error-message">No categories available at the moment.</div>';return}_0x2b1a.innerHTML='';_0x9eef.forEach((_0xaff)=>{const _0xbff={id:_0xaff.id,..._0xaff.data()};const _0xcff=document.createElement('div');_0xcff.className='category-card';_0xcff.innerHTML=`<h3>${_0xbff.name}</h3><p>Earn: ৳${_0xbff.reward||10}</p>`;_0xcff.addEventListener('click',()=>_0x5d8f(_0xbff.id));_0x2b1a.appendChild(_0xcff)})}).catch((_0xdef)=>{_0x2b1a.innerHTML=`<div class="error-message">Error loading categories: ${_0xdef.message}</div>`})}
+
+        function _0x4e8f(){if(!_0x5c8d)return;_0x2e6b.innerHTML='<div class="loading">Loading available surveys...</div>';db.collection('surveys').where('status','==','active').get().then((_0xbef)=>{if(_0xbef.empty){_0x2e6b.innerHTML='<div class="error-message">No surveys available at the moment.</div>';return}_0x1e9f=[];_0xbef.forEach((_0xcef)=>{_0x1e9f.push({id:_0xcef.id,..._0xcef.data()})});const _0xdef=_0x2a7f.completedSurveys||[];_0x1e9f=_0x1e9f.filter(_0xeef=>!_0xdef.includes(_0xeef.id));if(_0x1e9f.length===0){_0x2e6b.innerHTML='<div class="error-message">You have completed all available surveys. Check back later for new surveys!</div>';return}_0x2e6b.innerHTML='';_0x1e9f.forEach((_0xeef)=>{const _0xfef=document.createElement('div');_0xfef.className='survey-card';_0xfef.innerHTML=`<h3>${_0xeef.title}</h3><p>${_0xeef.description||'Complete this survey to earn money.'}</p><div class="survey-reward">Earn: ৳${_0xeef.reward||5}</div><button class="btn" onclick="startSurvey('${_0xeef.id}')">Start Survey</button>`;_0x2e6b.appendChild(_0xfef)})}).catch((_0xeef)=>{console.error('Error loading surveys:',_0xeef);_0x2e6b.innerHTML=`<div class="error-message">Error loading surveys: ${_0xeef.message}</div>`})}
+
+        // Start Survey
+        function startSurvey(_0x10ff){const _0x11ff=_0x1e9f.find(_0x13ff=>_0x13ff.id===_0x10ff);if(!_0x11ff){_0x3a7b('Survey not found','error');return}window.open(_0x11ff.url,'_blank');const _0x12ff=`<div class="survey-card"><h3>${_0x11ff.title}</h3><p>Survey opened in new tab. Complete the survey and then click the button below to claim your reward.</p><div class="survey-reward">Earn: ৳${_0x11ff.reward||5}</div><button class="btn btn-success" onclick="completeSurvey('${_0x10ff}')"><i>✓</i> Mark as Completed</button><div class="survey-note"><strong>Note:</strong> Make sure you complete the entire survey before claiming your reward.</div></div>`;_0x2e6b.innerHTML=_0x12ff}
+
+        // Complete Survey
+        function completeSurvey(_0x14ff){const _0x15ff=_0x1e9f.find(_0x17ff=>_0x17ff.id===_0x14ff);if(!_0x15ff){_0x3a7b('Survey not found','error');return}const _0x16ff=_0x15ff.reward||5;db.collection('users').doc(_0x5c8d.uid).update({balance:firebase.firestore.FieldValue.increment(_0x16ff),completedSurveys:firebase.firestore.FieldValue.arrayUnion(_0x14ff)}).then(()=>{return db.collection('surveyCompletions').add({userId:_0x5c8d.uid,surveyId:_0x14ff,rewardAmount:_0x16ff,status:'completed',timestamp:firebase.firestore.FieldValue.serverTimestamp()})}).then(()=>{_0x3a7b(`Survey completed! ৳${_0x16ff} added to your balance.`,'success');_0x4e8f()}).catch((_0x18ff)=>{_0x3a7b('Error completing survey: '+_0x18ff.message,'error')})}
+
+        // Load deposit history
+        function _0x1d7f(){if(!_0x5c8d)return;_0x1e4b.innerHTML='<div class="loading">Loading deposit history...</div>';db.collection('deposits').where('userId','==',_0x5c8d.uid).orderBy('timestamp','desc').limit(10).get().then((_0x19ff)=>{if(_0x19ff.empty){_0x1e4b.innerHTML='<div class="history-item">No deposit history found</div>';return}_0x1e4b.innerHTML='';_0x19ff.forEach((_0x1aff)=>{const _0x1bff=_0x1aff.data();const _0x1cff=document.createElement('div');_0x1cff.className='history-item';let _0x1dff={'pending':'#ff9800','approved':'#4CAF50','rejected':'#f44336'}[_0x1bff.status]||'#666';_0x1cff.innerHTML=`<div><div>৳${_0x1bff.amount}</div><div style="font-size:12px;color:#666">${_0x5b8f(_0x1bff.timestamp?.toDate())}</div></div><div style="color:${_0x1dff};font-weight:600">${_0x1bff.status}</div>`;_0x1e4b.appendChild(_0x1cff)})}).catch((_0x1eff)=>{console.log('Error loading deposit history:',_0x1eff);db.collection('deposits').where('userId','==',_0x5c8d.uid).get().then((_0x1fff)=>{if(_0x1fff.empty){_0x1e4b.innerHTML='<div class="history-item">No deposit history found</div>';return}let _0x20ff=[];_0x1fff.forEach(_0x21ff=>{_0x20ff.push({id:_0x21ff.id,..._0x21ff.data()})});_0x20ff.sort((_0x22ff,_0x23ff)=>{const _0x24ff=_0x22ff.timestamp?_0x22ff.timestamp.toDate().getTime():0;const _0x25ff=_0x23ff.timestamp?_0x23ff.timestamp.toDate().getTime():0;return _0x25ff-_0x24ff});_0x20ff=_0x20ff.slice(0,10);_0x1e4b.innerHTML='';_0x20ff.forEach(_0x26ff=>{const _0x27ff=document.createElement('div');_0x27ff.className='history-item';let _0x28ff={'pending':'#ff9800','approved':'#4CAF50','rejected':'#f44336'}[_0x26ff.status]||'#666';_0x27ff.innerHTML=`<div><div>৳${_0x26ff.amount}</div><div style="font-size:12px;color:#666">${_0x5b8f(_0x26ff.timestamp?.toDate())}</div></div><div style="color:${_0x28ff};font-weight:600">${_0x26ff.status}</div>`;_0x1e4b.appendChild(_0x27ff)})}).catch((_0x29ff)=>{console.error('Error loading deposit history:',_0x29ff);_0x1e4b.innerHTML='<div class="error-message">Error loading deposit history</div>'})})}
+
+        // Load withdrawal history
+        function _0x2c7f(){if(!_0x5c8d)return;_0x5f1c.innerHTML='<div class="loading">Loading withdrawal history...</div>';db.collection('withdrawals').where('userId','==',_0x5c8d.uid).orderBy('timestamp','desc').limit(20).get().then((_0x2aff)=>{if(_0x2aff.empty){_0x5f1c.innerHTML='<div class="history-item">No withdrawal history found</div>';return}_0x5f1c.innerHTML='';_0x2aff.forEach((_0x2bff)=>{const _0x2cff=_0x2bff.data();const _0x2dff=document.createElement('div');_0x2dff.className='history-item';let _0x2eff={'pending':'#ff9800','paid':'#4CAF50','rejected':'#f44336'}[_0x2cff.status]||'#666';_0x2dff.innerHTML=`<div><div>To: ${_0x2cff.userNumber}</div><div style="font-size:12px;color:#666">${_0x5b8f(_0x2cff.timestamp?.toDate())}</div></div><div style="text-align:right"><div class="history-amount" style="color:#f44336">- ৳${_0x2cff.amount}</div><div style="color:${_0x2eff};font-weight:600;font-size:12px">${_0x2cff.status}</div></div>`;_0x5f1c.appendChild(_0x2dff)})}).catch((_0x2fff)=>{console.log('Error loading withdrawal history:',_0x2fff);db.collection('withdrawals').where('userId','==',_0x5c8d.uid).get().then((_0x30ff)=>{if(_0x30ff.empty){_0x5f1c.innerHTML='<div class="history-item">No withdrawal history found</div>';return}let _0x31ff=[];_0x30ff.forEach(_0x32ff=>{_0x31ff.push({id:_0x32ff.id,..._0x32ff.data()})});_0x31ff.sort((_0x33ff,_0x34ff)=>{const _0x35ff=_0x33ff.timestamp?_0x33ff.timestamp.toDate().getTime():0;const _0x36ff=_0x34ff.timestamp?_0x34ff.timestamp.toDate().getTime():0;return _0x36ff-_0x35ff});_0x31ff=_0x31ff.slice(0,20);_0x5f1c.innerHTML='';_0x31ff.forEach(_0x37ff=>{const _0x38ff=document.createElement('div');_0x38ff.className='history-item';let _0x39ff={'pending':'#ff9800','paid':'#4CAF50','rejected':'#f44336'}[_0x37ff.status]||'#666';_0x38ff.innerHTML=`<div><div>To: ${_0x37ff.userNumber}</div><div style="font-size:12px;color:#666">${_0x5b8f(_0x37ff.timestamp?.toDate())}</div></div><div style="text-align:right"><div class="history-amount" style="color:#f44336">- ৳${_0x37ff.amount}</div><div style="color:${_0x39ff};font-weight:600;font-size:12px">${_0x37ff.status}</div></div>`;_0x5f1c.appendChild(_0x38ff)})}).catch((_0x3aff)=>{console.error('Error loading withdrawal history:',_0x3aff);_0x5f1c.innerHTML='<div class="error-message">Error loading withdrawal history</div>'})})}
+
+        // Start Quiz
+        function _0x5d8f(_0x3bff){db.collection('questions').where('categoryId','==',_0x3bff).get().then((_0x3cff)=>{_0x3e9a=_0x3cff.docs.map(_0x3dff=>({id:_0x3dff.id,..._0x3dff.data()}));_0x3e9a=_0x3e9a.filter(_0x3eff=>!(_0x2a7f.playedQuestions||[]).includes(_0x3eff.id));if(_0x3e9a.length===0){_0x3a7b('No new questions in this category.','error');return}_0x3e9a=_0x6c8f(_0x3e9a);_0x1f3d=0;_0x4ebe.style.display='block';_0x1f8f()}).catch((_0x3fff)=>{_0x3a7b('Error loading questions: '+_0x3fff.message,'error')})}
+
+        function _0x1f8f(){if(_0x1f3d>=_0x3e9a.length){_0x3a7b('Quiz completed!','success');_0x4ebe.style.display='none';return}const _0x40ff=_0x3e9a[_0x1f3d];_0x3dcf.textContent=_0x40ff.questionText;_0x2edf.innerHTML='';_0x40ff.options.forEach((_0x41ff,_0x42ff)=>{const _0x43ff=document.createElement('div');_0x43ff.className='quiz-option';_0x43ff.textContent=_0x41ff;_0x43ff.addEventListener('click',()=>_0x2a8f(_0x42ff));_0x2edf.appendChild(_0x43ff)});_0x4b8f()}
+
+        function _0x2a8f(_0x44ff){document.querySelectorAll('.quiz-option').forEach(_0x45ff=>{_0x45ff.style.pointerEvents='none'});const _0x46ff=_0x3e9a[_0x1f3d];const _0x47ff=_0x44ff===_0x46ff.correctAnswer;document.querySelectorAll('.quiz-option')[_0x44ff].classList.add('selected');setTimeout(()=>{_0x3b8f(_0x44ff,_0x47ff)},1000)}
+
+        function _0x4b8f(){_0x4d1e=_0x4b1c.quizTimer||20;_0x1fde.textContent=`${_0x4d1e}s`;if(_0x5a2b)clearInterval(_0x5a2b);_0x5a2b=setInterval(()=>{_0x4d1e--;_0x1fde.textContent=`${_0x4d1e}s`;if(_0x4d1e<=0){clearInterval(_0x5a2b);_0x3b8f(-1,false)}},1000)}
+
+        function _0x3b8f(_0x48ff,_0x49ff){clearInterval(_0x5a2b);const _0x4aff=_0x3e9a[_0x1f3d];const _0x4bff=_0x49ff?(_0x4b1c.quizWinAmount||10):-(_0x4b1c.quizLosePenalty||5);db.collection('users').doc(_0x5c8d.uid).update({balance:firebase.firestore.FieldValue.increment(_0x4bff),playedQuestions:firebase.firestore.FieldValue.arrayUnion(_0x4aff.id)}).then(()=>{_0x3a7b(_0x49ff?`Correct! You earned ৳${_0x4bff}`:`Wrong answer! You lost ৳${-_0x4bff}`,_0x49ff?'success':'error');_0x1f3d++;setTimeout(_0x1f8f,2000)}).catch((_0x4cff)=>{_0x3a7b('Error submitting answer: '+_0x4cff.message,'error')})}
+
+        // Utility functions
+        function _0x3a7b(_0x4dff,_0x4eff=''){_0x3edf.textContent=_0x4dff;_0x3edf.className=`toast ${_0x4eff}`;_0x3edf.classList.add('show');setTimeout(()=>{_0x3edf.classList.remove('show')},3000)}
+        function _0x6c8f(_0x4fff){for(let _0x50ff=_0x4fff.length-1;_0x50ff>0;_0x50ff--){const _0x51ff=Math.floor(Math.random()*(_0x50ff+1));[_0x4fff[_0x50ff],_0x4fff[_0x51ff]]=[_0x4fff[_0x51ff],_0x4fff[_0x50ff]]}return _0x4fff}
+        function _0x5b8f(_0x52ff){if(!_0x52ff)return'Unknown';return _0x52ff.toLocaleDateString()+' '+_0x52ff.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+        function _0x4c5e(){return Math.random().toString(36).substring(2,8).toUpperCase()}
+        function switchToWallet(){_0x5b4e.forEach(_0x53ff=>_0x53ff.classList.remove('active'));document.querySelector('[data-section="walletSection"]').classList.add('active');_0x4c5f.forEach(_0x54ff=>{_0x54ff.classList.remove('active');if(_0x54ff.id==='walletSection'){_0x54ff.classList.add('active')}})}
+
+        // Auth state listener
+        auth.onAuthStateChanged((_0x55ff)=>{if(_0x55ff){_0x5c8d=_0x55ff;_0x3c8f()}else{_0x5c8d=null;_0x4e2a.style.display='block';_0x3c1d.style.display='none'}});
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded',function(){auth.onAuthStateChanged((_0x56ff)=>{if(_0x56ff){_0x5c8d=_0x56ff;_0x3c8f()}})});
+    </script>
+</body>
+</html>
